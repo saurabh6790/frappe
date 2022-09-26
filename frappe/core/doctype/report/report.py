@@ -8,6 +8,7 @@ import frappe.desk.query_report
 from frappe import _, scrub
 from frappe.core.doctype.custom_role.custom_role import get_custom_allowed_roles
 from frappe.core.doctype.page.page import delete_custom_role
+from frappe.core.doctype.user_permission.user_permission import add_user_permissions
 from frappe.desk.reportview import append_totals_row
 from frappe.model.document import Document
 from frappe.modules import make_boilerplate
@@ -47,6 +48,7 @@ class Report(Document):
 		self.set_doctype_roles()
 
 	def on_update(self):
+		self.setup_user_permissions()
 		self.export_doc()
 
 	def on_trash(self):
@@ -342,6 +344,31 @@ class Report(Document):
 			frappe.throw(_("You are not allowed to edit the report."))
 
 		self.db_set("disabled", cint(disable))
+
+	def setup_user_permissions(self):
+		print(frappe.session.user)
+		if frappe.session.user not in frappe.STANDARD_USERS:
+			user = frappe.session.user
+			# frappe.set_user('Administrator')
+			print(self.is_private, "is private")
+			if self.is_private == 1:
+				add_user_permissions(
+					{
+						"user": user,
+						"doctype": self.doctype,
+						"docname": self.name,
+						"applicable_doctypes": [],
+						"apply_to_all_doctypes": 1,
+					}
+				)
+
+			else:
+				user_permission_name = frappe.db.get_value(
+					"User Permission", dict(user=user, allow=self.doctype, for_value=self.name)
+				)
+				print([user_permission_name, user, self.doctype, self.name])
+				if user_permission_name:
+					frappe.delete_doc("User Permission", user_permission_name)
 
 
 @frappe.whitelist()

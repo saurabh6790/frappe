@@ -284,7 +284,7 @@ def compress(data, args=None):
 
 
 @frappe.whitelist()
-def save_report(name, doctype, report_settings):
+def save_report(name, doctype, report_settings, is_private=0):
 	"""Save reports of type Report Builder from Report View"""
 
 	if frappe.db.exists("Report", name):
@@ -301,6 +301,7 @@ def save_report(name, doctype, report_settings):
 		report = frappe.new_doc("Report")
 		report.report_name = name
 		report.ref_doctype = doctype
+		report.is_private = is_private
 
 	report.report_type = "Report Builder"
 	report.json = report_settings

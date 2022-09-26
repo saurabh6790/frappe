@@ -13,6 +13,7 @@
   "module",
   "column_break_4",
   "report_type",
+  "is_private",
   "letter_head",
   "add_total_row",
   "disabled",
@@ -186,12 +187,18 @@
    "fieldname": "client_code_section",
    "fieldtype": "Section Break",
    "label": "Client Code"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_private",
+   "fieldtype": "Check",
+   "label": "Is Private"
   }
  ],
  "idx": 1,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2022-09-15 13:37:24.531848",
+ "modified": "2022-09-21 16:19:31.138652",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "Report",

@@ -1253,7 +1253,7 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 	}
 
 	save_report(save_type) {
-		const _save_report = (name) => {
+		const _save_report = (name, is_private) => {
 			// callback
 			const report_settings = {
 				filters: this.filter_area.get(),
@@ -1272,6 +1272,7 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 					name: name,
 					doctype: this.doctype,
 					report_settings: JSON.stringify(report_settings),
+					is_private: is_private,
 				},
 				callback: (r) => {
 					if (r.exc) {
@@ -1302,9 +1303,22 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 			_save_report(this.report_name);
 		} else {
 			frappe.prompt(
-				{ fieldname: "name", label: __("New Report name"), reqd: 1, fieldtype: "Data" },
+				[
+					{
+						fieldname: "name",
+						label: __("New Report name"),
+						reqd: 1,
+						fieldtype: "Data",
+					},
+					{
+						fieldname: "is_private",
+						label: __("Is Private"),
+						reqd: 0,
+						fieldtype: "Check",
+					},
+				],
 				(data) => {
-					_save_report(data.name);
+					_save_report(data.name, data.is_private);
 				},
 				__("Save As")
 			);
