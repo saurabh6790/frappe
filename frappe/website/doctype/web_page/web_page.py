@@ -70,12 +70,17 @@ class WebPage(WebsiteGenerator):
 	# end: auto-generated types
 
 	def validate(self):
+		self.validate_context_script()
 		self.validate_dates()
 		if not frappe.flags.in_import:
 			validate_breadcrumbs(self.breadcrumbs)
 		self.set_route()
 		if not self.dynamic_route:
 			self.route = quoted(self.route)
+
+	def validate_context_script(self):
+		if self.context_script and self.has_value_changed("context_script"):
+			frappe.only_for("Script Manager", True)
 
 	def get_context(self, context):
 		context.main_section = get_html_content_based_on_type(self, "main_section", self.content_type)
@@ -300,6 +305,19 @@ def extract_script_and_style_tags(html):
 		style.extract()
 
 	return str(soup), scripts, styles
+
+
+@frappe.whitelist(methods=["GET"])
+def get_pages_with_context_script() -> list[dict]:
+	"""Return every Web Page that has a Context Script. `modified_by` is the last editor of the page,
+	not necessarily of its script."""
+	frappe.only_for(("System Manager", "Script Manager"), True)
+	return frappe.get_all(
+		"Web Page",
+		filters={"context_script": ("is", "set")},
+		fields=["name", "title", "route", "published", "owner", "creation", "modified_by", "modified"],
+		order_by="modified desc",
+	)
 
 
 @redis_cache(ttl=60 * 60)
